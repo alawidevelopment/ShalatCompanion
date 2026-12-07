@@ -33,3 +33,21 @@ export const formatPrayerTime = (date: Date) => {
         minute: "2-digit",
     });
 };
+
+export function formatRemaining(target: Date, now: Date) {
+    const diff = Math.max(0, target.getTime() - now.getTime());
+
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    if (hours > 0) {
+        return `${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    if (minutes > 0) {
+        return `${minutes}m ${seconds}s`;
+    }
+
+    return `${seconds}s`;
+}

@@ -3,7 +3,7 @@ import { TouchableOpacity, View } from "react-native";
 import { List, Text } from 'react-native-paper';
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Location from 'expo-location'
-import { calculatePrayerTimes, formatPrayerTime } from "../../servces/prayer";
+import { calculatePrayerTimes, formatPrayerTime, formatRemaining } from "../../servces/prayer";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 
 export default function Index()
@@ -52,6 +52,7 @@ export default function Index()
 
     return(
         <SafeAreaView style={{flex:1, padding:10}}>
+            {/* tampilan jam  */}
             {
                 now && (
                     <View>
@@ -66,15 +67,52 @@ export default function Index()
                     </View>
                 )
             }
+            {/* tampilan next prayer */}
             {
                 !prayTimes && (<Text>loading</Text>)
             }
             {
                 nextPrayer && (
-                <View>
-                    <Text>Next Prayer</Text>
-                    <Text>{nextPrayer.name}</Text>
-                    <Text>{formatPrayerTime(nextPrayer.time)}</Text>
+                <View
+                    style={{
+                        backgroundColor: '#1B5E45',
+                        padding: 24,
+                        borderRadius: 16,
+                        alignItems: 'center',
+                        marginVertical: 15,
+                    }}
+                >
+                    <Text style={{ color: '#FFFFFF', fontSize: 16 }}>
+                        Next Prayer
+                    </Text>
+
+                    <Text
+                        style={{
+                            color: '#FFFFFF',
+                            fontSize: 24,
+                            fontWeight: '600',
+                            marginTop: 8,
+                        }}
+                    >
+                        {nextPrayer ? nextPrayer.name : 'Tomorrow Fajr'}
+                    </Text>
+
+                    <Text
+                        style={{
+                            color: '#FFFFFF',
+                            fontSize: 48,
+                            fontWeight: 'bold',
+                            marginVertical: 4,
+                        }}
+                    >
+                        {nextPrayer ? formatPrayerTime(nextPrayer.time) : '--:--'}
+                    </Text>
+
+                    <Text style={{ color: '#D1E8DC', fontSize: 14 }}>
+                        {nextPrayer
+                            ? `in ${formatRemaining(nextPrayer.time, now)}`
+                            : 'Coming up tomorrow'}
+                    </Text>
                 </View>
             )}
                         {
@@ -84,34 +122,63 @@ export default function Index()
                     <Text>Tommorow Fajr</Text>
                 </View>
             )}
+            {/* praying list */}
             {
-                prayTimes && (
-                    <List.Section>
-                    {prayTimes.map((prayer:any) => (
-                        <TouchableOpacity key={prayer.name}>
-                    <List.Item
-                        key={prayer.name}
-                        title={prayer.name}
-                        left={() => (
-                        <List.Icon
-                            icon={() => (
+            <View>
+                { prayTimes && prayTimes.map((prayer: any) => {
+    const isNextPrayer = nextPrayer?.name === prayer.name;
+
+    return (
+        <TouchableOpacity key={prayer.name}>
+            <List.Item
+                title={prayer.name}
+                style={{
+                    backgroundColor: isNextPrayer ? '#1B5E45' : '#FFFFFF',
+                    borderRadius: 12,
+                    marginVertical: 4,
+                    marginHorizontal: 8,
+                    paddingLeft: 12,
+                }}
+                titleStyle={{
+                    color: isNextPrayer ? '#FFFFFF' : '#222222',
+                    fontWeight: isNextPrayer ? 'bold' : 'normal',
+                }}
+                left={() => (
+                    <List.Icon
+                        color={isNextPrayer ? '#FFFFFF' : '#222222'}
+                        icon={() => (
                             <MaterialDesignIcons
                                 name={prayer.icon}
                                 size={28}
+                                color={isNextPrayer ? '#FFFFFF' : '#222222'}
                             />
-                            )}
-                        />
-                        )}
-                        right={() => (
-                        <List.Subheader>
-                            <Text variant="headlineSmall">{formatPrayerTime(prayer.time)}</Text>
-                        </List.Subheader>
                         )}
                     />
-                    </TouchableOpacity>
-                    ))}
-                    </List.Section>
-            )}
+                )}
+                right={() => (
+                    <List.Subheader
+                        style={{
+                            color: isNextPrayer ? '#FFFFFF' : '#222222',
+                        }}
+                    >
+                        <Text
+                            variant="headlineSmall"
+                            style={{
+                                color: isNextPrayer ? '#FFFFFF' : '#222222',
+                                fontWeight: isNextPrayer ? 'bold' : 'normal',
+                            }}
+                        >
+                            {formatPrayerTime(prayer.time)}
+                        </Text>
+                    </List.Subheader>
+                )}
+            />
+        </TouchableOpacity>
+    );
+})}
+            </View>
+            
+            }
 
         </SafeAreaView>
     )
